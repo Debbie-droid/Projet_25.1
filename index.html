@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDeliv — Tableau de bord</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Barre de navigation -->
+<div class="d-none d-md-flex flex-column position-fixed top-0 start-0 h-100 bg-white border-end" style="width:210px;z-index:100">
+  <a href="index.html" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none">
+    <span class="bg-primary text-white rounded-2 d-flex align-items-center justify-content-center fs-5" style="width:32px;height:32px">📦</span>
+    <span class="fw-bold text-dark">Swift<span class="text-primary">Deliv</span></span>
+  </a>
+  <nav class="flex-grow-1 p-2">
+    <p class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:10px;letter-spacing:1px">Menu</p>
+    <a href="index.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none bg-primary bg-opacity-10 text-primary fw-semibold mb-1 small"><i class="bi bi-house-door"></i>Tableau de bord</a>
+    <a href="commandes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-box-seam"></i>Commandes</a>
+    <a href="livreurs.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bicycle"></i>Livreurs</a>
+    <a href="analytiques.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bar-chart-line"></i>Analytiques</a>
+    <a href="alertes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary small"><i class="bi bi-bell"></i>Alertes<span class="badge bg-danger ms-auto">3</span></a>
+  </nav>
+  <div class="p-2 border-top">
+    <div class="d-flex align-items-center gap-2 px-2 py-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:13px">A</div>
+      <div><div class="fw-semibold small lh-1">Admin</div><div class="text-secondary" style="font-size:11px">Superviseur</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Section principale  -->
+<div class="d-none d-md-block" style="margin-left:210px">
+  <nav class="navbar bg-white border-bottom sticky-top px-4" style="height:56px">
+    <span class="fw-bold">Tableau de bord</span>
+    <div class="d-flex align-items-center gap-3">
+      <small class="badge bg-success-subtle text-success border border-success-subtle fw-normal px-2 py-1">
+        <span class="me-1" id="dot-anim">●</span>En direct
+      </small>
+      <span class="text-secondary small font-monospace" id="clock"></span>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCmd"><i class="bi bi-plus-lg me-1"></i>Commande</button>
+    </div>
+  </nav>
+
+  <div class="container-fluid p-4">
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-3"><div class="card border shadow-none h-100"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-box-seam me-1"></i>Livraisons aujourd'hui</p><h3 class="fw-bold mb-1" id="kpi-d">247</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-up-short"></i>+18% vs hier</small></div></div></div>
+      <div class="col-3"><div class="card border shadow-none h-100"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-check-circle me-1"></i>Taux de succès</p><h3 class="fw-bold mb-1">96%</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-up-short"></i>+2 pts ce mois</small></div></div></div>
+      <div class="col-3"><div class="card border shadow-none h-100"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-bicycle me-1"></i>Livreurs actifs</p><h3 class="fw-bold mb-1">34<span class="fs-6 text-secondary fw-normal">/41</span></h3><small class="text-secondary">7 hors ligne</small></div></div></div>
+      <div class="col-3"><div class="card border shadow-none h-100"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-clock me-1"></i>Délai moyen</p><h3 class="fw-bold mb-1">28<span class="fs-6 fw-normal"> min</span></h3><small class="text-success fw-semibold"><i class="bi bi-arrow-down-short"></i>−4 min vs objectif</small></div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Cards -->
+      <div class="col-8">
+        <div class="card border">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h6 class="mb-0 fw-bold">Commandes récentes</h6>
+            <a href="commandes.html" class="btn btn-outline-secondary btn-sm">Voir tout <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light"><tr>
+                <th class="text-uppercase text-secondary fw-semibold ps-3" style="font-size:11px">ID</th>
+                <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Client</th>
+                <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Livreur</th>
+                <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Statut</th>
+                <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">ETA</th>
+              </tr></thead>
+              <tbody id="tbl-orders">
+                <tr onclick="location.href='commandes.html'" role="button"><td class="ps-3 font-monospace text-primary fw-medium">#2853</td><td class="fw-medium">Marie Dupont</td><td class="text-secondary">Karim B.</td><td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">En route</span></td><td class="text-secondary font-monospace">14:45</td></tr>
+                <tr onclick="location.href='commandes.html'" role="button"><td class="ps-3 font-monospace text-primary fw-medium">#2852</td><td class="fw-medium">Pierre Martin</td><td class="text-secondary">Jonas P.</td><td><span class="badge rounded-pill bg-warning bg-opacity-10 text-warning">En attente</span></td><td class="text-secondary font-monospace">15:10</td></tr>
+                <tr onclick="location.href='commandes.html'" role="button"><td class="ps-3 font-monospace text-primary fw-medium">#2851</td><td class="fw-medium">Lucie Bernard</td><td class="text-secondary">Karim B.</td><td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">En route</span></td><td class="text-secondary font-monospace">14:38</td></tr>
+                <tr onclick="location.href='commandes.html'" role="button"><td class="ps-3 font-monospace text-primary fw-medium">#2850</td><td class="fw-medium">Tom Legrand</td><td class="text-secondary">Sarah M.</td><td><span class="badge rounded-pill bg-success bg-opacity-10 text-success">Livré</span></td><td class="text-secondary font-monospace">14:02</td></tr>
+                <tr onclick="location.href='commandes.html'" role="button"><td class="ps-3 font-monospace text-primary fw-medium">#2839</td><td class="fw-medium">Claire Moulin</td><td class="text-secondary">Jonas P.</td><td><span class="badge rounded-pill bg-danger bg-opacity-10 text-danger">Échec</span></td><td class="text-secondary font-monospace">13:22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="col-4 d-flex flex-column gap-4">
+        <div class="card border">
+          <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold">Résumé du jour</h6></div>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item d-flex justify-content-between py-2"><span class="text-secondary">✅ Livrées</span><span class="fw-bold text-success">218</span></li>
+            <li class="list-group-item d-flex justify-content-between py-2"><span class="text-secondary">🔄 En cours</span><span class="fw-bold text-primary">12</span></li>
+            <li class="list-group-item d-flex justify-content-between py-2"><span class="text-secondary">⏳ En attente</span><span class="fw-bold text-warning">9</span></li>
+            <li class="list-group-item d-flex justify-content-between py-2"><span class="text-secondary">❌ Échecs</span><span class="fw-bold text-danger">8</span></li>
+            <li class="list-group-item d-flex justify-content-between py-2"><span class="text-secondary">⭐ Note moyenne</span><span class="fw-bold">4.7/5</span></li>
+          </ul>
+        </div>
+        <div class="card border flex-grow-1">
+          <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold">Activité récente</h6></div>
+          <ul class="list-group list-group-flush small" id="activity-feed">
+            <li class="list-group-item px-3 py-2 d-flex gap-2 align-items-start"><span class="rounded-circle bg-success mt-1 flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div><strong>#2847</strong> livré — Sarah M.<div class="text-secondary font-monospace" style="font-size:10px">il y a 2 min</div></div></li>
+            <li class="list-group-item px-3 py-2 d-flex gap-2 align-items-start"><span class="rounded-circle bg-primary mt-1 flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div><strong>Karim B.</strong> a pris #2851<div class="text-secondary font-monospace" style="font-size:10px">il y a 5 min</div></div></li>
+            <li class="list-group-item px-3 py-2 d-flex gap-2 align-items-start"><span class="rounded-circle bg-danger mt-1 flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div><strong>#2839</strong> échec — client absent<div class="text-secondary font-monospace" style="font-size:10px">il y a 28 min</div></div></li>
+            <li class="list-group-item px-3 py-2 d-flex gap-2 align-items-start"><span class="rounded-circle bg-primary mt-1 flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div>15 nouvelles commandes importées<div class="text-secondary font-monospace" style="font-size:10px">il y a 35 min</div></div></li>
+            <li class="list-group-item px-3 py-2 d-flex gap-2 align-items-start"><span class="rounded-circle bg-warning mt-1 flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div><strong>Marc D.</strong> est en pause<div class="text-secondary font-monospace" style="font-size:10px">il y a 42 min</div></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="d-md-none">
+  <nav class="navbar bg-white border-bottom sticky-top px-3" style="height:52px">
+    <span class="fw-bold small">Tableau de bord</span>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:10px">● Direct</span>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCmd"><i class="bi bi-plus-lg"></i></button>
+    </div>
+  </nav>
+  <div class="p-3 pb-5">
+    <div class="row g-2 mb-3">
+      <div class="col-6"><div class="card border text-center py-3 px-2"><div class="small text-secondary mb-1">Livraisons</div><div class="fw-bold fs-5">247</div><div class="text-success" style="font-size:11px">↑ +18%</div></div></div>
+      <div class="col-6"><div class="card border text-center py-3 px-2"><div class="small text-secondary mb-1">Succès</div><div class="fw-bold fs-5">96%</div><div class="text-success" style="font-size:11px">↑ +2 pts</div></div></div>
+      <div class="col-6"><div class="card border text-center py-3 px-2"><div class="small text-secondary mb-1">Livreurs</div><div class="fw-bold fs-5">34/41</div><div class="text-secondary" style="font-size:11px">7 hors ligne</div></div></div>
+      <div class="col-6"><div class="card border text-center py-3 px-2"><div class="small text-secondary mb-1">Délai moy.</div><div class="fw-bold fs-5">28 min</div><div class="text-success" style="font-size:11px">↓ −4 min</div></div></div>
+    </div>
+    <div class="card border mb-3">
+      <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center"><span class="fw-bold small">Commandes récentes</span><a href="commandes.html" class="btn btn-outline-secondary btn-sm">Tout voir</a></div>
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3"><div><span class="font-monospace text-primary me-1">#2853</span>Marie Dupont</div><span class="badge bg-primary bg-opacity-10 text-primary">En route</span></li>
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3"><div><span class="font-monospace text-primary me-1">#2852</span>Pierre Martin</div><span class="badge bg-warning bg-opacity-10 text-warning">Attente</span></li>
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3"><div><span class="font-monospace text-primary me-1">#2850</span>Tom Legrand</div><span class="badge bg-success bg-opacity-10 text-success">Livré</span></li>
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3"><div><span class="font-monospace text-primary me-1">#2839</span>Claire Moulin</div><span class="badge bg-danger bg-opacity-10 text-danger">Échec</span></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="navbar fixed-bottom bg-white border-top p-0">
+    <div class="d-flex w-100 text-center">
+      <a href="index.html" class="flex-fill py-2 text-decoration-none text-primary"><i class="bi bi-house-door d-block fs-5"></i><span style="font-size:10px">Accueil</span></a>
+      <a href="commandes.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-box-seam d-block fs-5"></i><span style="font-size:10px">Commandes</span></a>
+      <a href="livreurs.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bicycle d-block fs-5"></i><span style="font-size:10px">Livreurs</span></a>
+      <a href="analytiques.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bar-chart-line d-block fs-5"></i><span style="font-size:10px">Stats</span></a>
+      <a href="alertes.html" class="flex-fill py-2 text-decoration-none text-secondary position-relative"><i class="bi bi-bell d-block fs-5"></i><span class="position-absolute badge bg-danger rounded-pill" style="font-size:9px;top:4px;right:18px">3</span><span style="font-size:10px">Alertes</span></a>
+    </div>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="modalCmd" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold">Nouvelle commande</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label small fw-semibold text-uppercase text-secondary">Client *</label><input class="form-control" id="fc-client" placeholder="Nom et prénom"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold text-uppercase text-secondary">Adresse *</label><input class="form-control" id="fc-addr" placeholder="Adresse de livraison"></div>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Livreur</label><select class="form-select" id="fc-courier"><option>Non assigné</option><option>Karim B.</option><option>Sarah M.</option><option>Jonas P.</option></select></div>
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Priorité</label><select class="form-select" id="fc-prio"><option>Standard</option><option>Express</option><option>Urgente</option></select></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary" onclick="createOrder()">Créer</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function tick(){const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR');}
+tick(); setInterval(tick,1000);
+let d=247;
+setInterval(()=>{if(Math.random()<.3){d++;document.getElementById('kpi-d').textContent=d;addAct('✅ Nouvelle livraison confirmée','à l\'instant','bg-success');}},9000);
+function addAct(text,time,cls){
+  const f=document.getElementById('activity-feed'); if(!f) return;
+  const li=document.createElement('li');li.className='list-group-item px-3 py-2 d-flex gap-2 align-items-start small';
+  li.innerHTML=`<span class="rounded-circle ${cls} flex-shrink-0" style="width:7px;height:7px;margin-top:5px"></span><div>${text}<div class="text-secondary font-monospace" style="font-size:10px">${time}</div></div>`;
+  f.insertBefore(li,f.firstChild); if(f.children.length>6)f.removeChild(f.lastChild);
+}
+function createOrder(){
+  const c=document.getElementById('fc-client').value.trim(),a=document.getElementById('fc-addr').value.trim();
+  if(!c||!a){showToast('Champs obligatoires manquants','danger');return;}
+  bootstrap.Modal.getInstance(document.getElementById('modalCmd')).hide();
+  showToast('Commande créée avec succès','success');
+  document.getElementById('fc-client').value='';document.getElementById('fc-addr').value='';
+}
+function showToast(msg,type='primary'){
+  const box=document.getElementById('toastBox'),el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0 show`;
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  box.appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+</script>
+</body>
+</html>

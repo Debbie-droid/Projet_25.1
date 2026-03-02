@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDeliv — Commandes</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Barre de navigation -->
+<div class="d-none d-md-flex flex-column position-fixed top-0 start-0 h-100 bg-white border-end" style="width:210px;z-index:100">
+  <a href="index.html" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none">
+    <span class="bg-primary text-white rounded-2 d-flex align-items-center justify-content-center fs-5" style="width:32px;height:32px">📦</span>
+    <span class="fw-bold text-dark">Swift<span class="text-primary">Deliv</span></span>
+  </a>
+  <nav class="flex-grow-1 p-2">
+    <p class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:10px;letter-spacing:1px">Menu</p>
+    <a href="index.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-house-door"></i>Tableau de bord</a>
+    <a href="commandes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none bg-primary bg-opacity-10 text-primary fw-semibold mb-1 small"><i class="bi bi-box-seam"></i>Commandes</a>
+    <a href="livreurs.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bicycle"></i>Livreurs</a>
+    <a href="analytiques.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bar-chart-line"></i>Analytiques</a>
+    <a href="alertes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary small"><i class="bi bi-bell"></i>Alertes<span class="badge bg-danger ms-auto">3</span></a>
+  </nav>
+  <div class="p-2 border-top">
+    <div class="d-flex align-items-center gap-2 px-2 py-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:13px">A</div>
+      <div><div class="fw-semibold small lh-1">Admin</div><div class="text-secondary" style="font-size:11px">Superviseur</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN  -->
+<div class="d-none d-md-block" style="margin-left:210px">
+  <nav class="navbar bg-white border-bottom sticky-top px-4" style="height:56px">
+    <span class="fw-bold">Commandes</span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-secondary small font-monospace" id="clock"></span>
+      <button class="btn btn-outline-secondary btn-sm" onclick="exportCSV()"><i class="bi bi-download me-1"></i>CSV</button>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNew"><i class="bi bi-plus-lg me-1"></i>Nouvelle</button>
+    </div>
+  </nav>
+
+  <div class="container-fluid p-4">
+    <!-- Status pills -->
+    <div class="d-flex gap-2 mb-4 flex-wrap align-items-center">
+      <button class="btn btn-primary btn-sm" onclick="filterOrders('all',this)" id="pill-all">Toutes <span class="badge bg-white text-primary ms-1" id="c-all">12</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('transit',this)">En route <span class="badge bg-secondary ms-1" id="c-transit">4</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('pending',this)">En attente <span class="badge bg-secondary ms-1" id="c-pending">3</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('delivered',this)">Livrées <span class="badge bg-secondary ms-1" id="c-delivered">4</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('failed',this)">Échecs <span class="badge bg-secondary ms-1" id="c-failed">1</span></button>
+      <div class="ms-auto">
+        <input class="form-control form-control-sm" id="search" placeholder="🔍  Rechercher..." style="width:220px">
+      </div>
+    </div>
+
+    <div class="card border">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th class="text-uppercase text-secondary fw-semibold ps-3" style="font-size:11px">ID</th>
+              <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Client</th>
+              <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Adresse</th>
+              <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Livreur</th>
+              <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">Statut</th>
+              <th class="text-uppercase text-secondary fw-semibold" style="font-size:11px">ETA</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="d-md-none">
+  <nav class="navbar bg-white border-bottom sticky-top px-3" style="height:52px">
+    <span class="fw-bold small">Commandes</span>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNew"><i class="bi bi-plus-lg"></i></button>
+  </nav>
+  <div class="p-3 pb-5">
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+      <button class="btn btn-primary btn-sm" onclick="filterOrders('all',this)">Toutes</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('transit',this)">En route</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('pending',this)">Attente</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('delivered',this)">Livrées</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterOrders('failed',this)">Échecs</button>
+    </div>
+    <input class="form-control form-control-sm mb-3" id="search-mob" placeholder="🔍  Rechercher...">
+    <div id="orders-cards"></div>
+  </div>
+  <nav class="navbar fixed-bottom bg-white border-top p-0">
+    <div class="d-flex w-100 text-center">
+      <a href="index.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-house-door d-block fs-5"></i><span style="font-size:10px">Accueil</span></a>
+      <a href="commandes.html" class="flex-fill py-2 text-decoration-none text-primary"><i class="bi bi-box-seam d-block fs-5"></i><span style="font-size:10px">Commandes</span></a>
+      <a href="livreurs.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bicycle d-block fs-5"></i><span style="font-size:10px">Livreurs</span></a>
+      <a href="analytiques.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bar-chart-line d-block fs-5"></i><span style="font-size:10px">Stats</span></a>
+      <a href="alertes.html" class="flex-fill py-2 text-decoration-none text-secondary position-relative"><i class="bi bi-bell d-block fs-5"></i><span class="position-absolute badge bg-danger rounded-pill" style="font-size:9px;top:4px;right:18px">3</span><span style="font-size:10px">Alertes</span></a>
+    </div>
+  </nav>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold" id="d-title">Commande</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="d-body"></div>
+      <div class="modal-footer" id="d-foot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- New order modal -->
+<div class="modal fade" id="modalNew" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold">Nouvelle commande</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label small fw-semibold text-uppercase text-secondary">Client *</label><input class="form-control" id="fn-client" placeholder="Nom et prénom"></div>
+        <div class="mb-3"><label class="form-label small fw-semibold text-uppercase text-secondary">Adresse *</label><input class="form-control" id="fn-addr" placeholder="Adresse de livraison"></div>
+        <div class="row g-2 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Livreur</label><select class="form-select" id="fn-courier"><option>Non assigné</option><option>Karim B.</option><option>Sarah M.</option><option>Jonas P.</option><option>Marc D.</option></select></div>
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Priorité</label><select class="form-select" id="fn-prio"><option>Standard</option><option>Express</option><option>Urgente</option></select></div>
+        </div>
+        <div class="mb-3"><label class="form-label small fw-semibold text-uppercase text-secondary">Notes</label><input class="form-control" id="fn-notes" placeholder="Instructions spéciales..."></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary" onclick="createOrder()">Créer</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function tick(){const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR');}
+tick(); setInterval(tick,1000);
+
+const STATUS={
+  transit:{badge:'bg-primary bg-opacity-10 text-primary',label:'En route'},
+  delivered:{badge:'bg-success bg-opacity-10 text-success',label:'Livré'},
+  pending:{badge:'bg-warning bg-opacity-10 text-warning',label:'En attente'},
+  failed:{badge:'bg-danger bg-opacity-10 text-danger',label:'Échec'},
+};
+
+let orders=[
+  {id:'2853',client:'Marie Dupont',addr:'12 Rue de la Paix, 75001',courier:'Karim B.',status:'transit',eta:'14:45',notes:'Sonner 2x'},
+  {id:'2852',client:'Pierre Martin',addr:'5 Bd Haussmann, 75009',courier:'Jonas P.',status:'pending',eta:'15:10',notes:''},
+  {id:'2851',client:'Lucie Bernard',addr:'88 Av. Champs-Élysées',courier:'Karim B.',status:'transit',eta:'14:38',notes:'Appeler avant'},
+  {id:'2850',client:'Tom Legrand',addr:'3 Pl. de la République',courier:'Sarah M.',status:'delivered',eta:'14:02',notes:''},
+  {id:'2849',client:'Anna Petit',addr:'7 Rue du Temple, 75004',courier:'Marc D.',status:'delivered',eta:'13:55',notes:''},
+  {id:'2848',client:'François Blanc',addr:'7 Rue du Louvre, 75001',courier:'—',status:'pending',eta:'15:30',notes:'Fragile'},
+  {id:'2847',client:'Sophie Renaud',addr:'22 Rue de Rivoli',courier:'Sarah M.',status:'delivered',eta:'14:28',notes:''},
+  {id:'2846',client:'Marc Lebrun',addr:'41 Bd Magenta, 75010',courier:'Jonas P.',status:'transit',eta:'15:00',notes:''},
+  {id:'2845',client:'Isabelle Faure',addr:'88 Rue Saint-Denis',courier:'Karim B.',status:'transit',eta:'14:50',notes:''},
+  {id:'2839',client:'Claire Moulin',addr:'45 Rue de Rivoli',courier:'Jonas P.',status:'failed',eta:'13:22',notes:'Client absent'},
+  {id:'2838',client:'Robert Duval',addr:'3 Rue des Archives',courier:'Sarah M.',status:'delivered',eta:'13:08',notes:''},
+  {id:'2837',client:'Julie Garnier',addr:'56 Bd Voltaire, 75011',courier:'Marc D.',status:'delivered',eta:'12:48',notes:''},
+];
+
+let curFilter='all', curSearch='';
+
+function render(){
+  const filtered=orders.filter(o=>{
+    if(curFilter!=='all'&&o.status!==curFilter) return false;
+    const q=curSearch.toLowerCase();
+    return !q||o.id.includes(q)||o.client.toLowerCase().includes(q)||o.courier.toLowerCase().includes(q);
+  });
+  // counts
+  const cnt={transit:0,delivered:0,pending:0,failed:0};
+  orders.forEach(o=>cnt[o.status]++);
+  const ca=document.getElementById('c-all'); if(ca)ca.textContent=orders.length;
+  ['transit','delivered','pending','failed'].forEach(s=>{const el=document.getElementById('c-'+s);if(el)el.textContent=cnt[s];});
+
+  // table
+  const tbody=document.getElementById('orders-body');
+  if(tbody){
+    if(!filtered.length){tbody.innerHTML='<tr><td colspan="7" class="text-center py-5 text-secondary"><i class="bi bi-inbox fs-1 d-block mb-2"></i>Aucune commande trouvée</td></tr>';return;}
+    tbody.innerHTML=filtered.map(o=>`
+      <tr role="button" onclick="openDetail('${o.id}')">
+        <td class="ps-3 font-monospace text-primary fw-medium">#${o.id}</td>
+        <td class="fw-medium">${o.client}</td>
+        <td class="text-secondary text-truncate" style="max-width:160px">${o.addr}</td>
+        <td class="text-secondary">${o.courier}</td>
+        <td><span class="badge rounded-pill ${STATUS[o.status].badge}">${STATUS[o.status].label}</span></td>
+        <td class="text-secondary font-monospace">${o.eta}</td>
+        <td class="pe-3" onclick="event.stopPropagation()">
+          <div class="d-flex gap-1">
+            ${o.status==='failed'?`<button class="btn btn-outline-danger btn-sm py-0" onclick="reprog('${o.id}')">Reprog.</button>`:''}
+            ${o.status==='pending'&&o.courier==='—'?`<button class="btn btn-primary btn-sm py-0" onclick="assign('${o.id}')">Assigner</button>`:''}
+            ${o.status==='transit'?`<button class="btn btn-outline-success btn-sm py-0" onclick="markDone('${o.id}')">✓ Livré</button>`:''}
+            <button class="btn btn-outline-secondary btn-sm py-0" onclick="deleteOrder('${o.id}')"><i class="bi bi-trash3"></i></button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  //  cards
+  const cards=document.getElementById('orders-cards');
+  if(cards){
+    cards.innerHTML=filtered.map(o=>`
+      <div class="card border mb-2" onclick="openDetail('${o.id}')" role="button">
+        <div class="card-body py-2 px-3">
+          <div class="d-flex justify-content-between align-items-start mb-1">
+            <span class="font-monospace text-primary fw-medium small">#${o.id}</span>
+            <span class="badge rounded-pill ${STATUS[o.status].badge}">${STATUS[o.status].label}</span>
+          </div>
+          <div class="fw-semibold small">${o.client}</div>
+          <div class="text-secondary" style="font-size:11px">${o.addr} · ${o.courier} · ETA ${o.eta}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function filterOrders(f,btn){
+  curFilter=f;
+  document.querySelectorAll('[onclick^="filterOrders"]').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline-secondary');});
+  btn.classList.remove('btn-outline-secondary'); btn.classList.add('btn-primary');
+  render();
+}
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='search'||e.target.id==='search-mob'){curSearch=e.target.value;render();}
+});
+
+function openDetail(id){
+  const o=orders.find(x=>x.id===id); if(!o) return;
+  document.getElementById('d-title').textContent='Commande #'+o.id;
+  document.getElementById('d-body').innerHTML=`
+    <div class="row g-3 mb-3">
+      <div class="col-6"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">Statut</div><span class="badge rounded-pill ${STATUS[o.status].badge} fs-6">${STATUS[o.status].label}</span></div>
+      <div class="col-6"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">ETA</div><span class="font-monospace fw-bold">${o.eta}</span></div>
+    </div>
+    <div class="mb-3"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">Client</div><div class="fw-semibold">${o.client}</div></div>
+    <div class="mb-3"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">Adresse</div><div class="small">${o.addr}</div></div>
+    <div class="mb-3"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">Livreur</div><div class="fw-medium">${o.courier}</div></div>
+    ${o.notes?`<div class="mb-3"><div class="text-secondary small fw-semibold text-uppercase mb-1" style="font-size:10px">Notes</div><div class="bg-light rounded p-2 small">${o.notes}</div></div>`:''}
+  `;
+  document.getElementById('d-foot').innerHTML=`
+    <button class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+    ${o.status==='failed'?`<button class="btn btn-outline-warning" onclick="reprog('${o.id}');bootstrap.Modal.getInstance(document.getElementById('modalDetail')).hide()">Reprogrammer</button>`:''}
+    ${o.status==='transit'?`<button class="btn btn-success" onclick="markDone('${o.id}');bootstrap.Modal.getInstance(document.getElementById('modalDetail')).hide()">✓ Marquer livré</button>`:''}
+  `;
+  new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+
+function markDone(id){const o=orders.find(x=>x.id===id);if(o){o.status='delivered';render();showToast('Commande #'+id+' livrée','success');}}
+function reprog(id){const o=orders.find(x=>x.id===id);if(o){o.status='pending';render();showToast('Commande #'+id+' reprogrammée');}}
+function assign(id){const o=orders.find(x=>x.id===id);if(o){o.courier='Sarah M.';o.status='transit';render();showToast('Assignée à Sarah M.','success');}}
+function deleteOrder(id){if(!confirm('Supprimer commande #'+id+' ?'))return;orders=orders.filter(o=>o.id!==id);render();showToast('Commande supprimée','danger');}
+
+function createOrder(){
+  const c=document.getElementById('fn-client').value.trim(),a=document.getElementById('fn-addr').value.trim();
+  if(!c||!a){showToast('Champs obligatoires manquants','danger');return;}
+  const id=String(2860+Math.floor(Math.random()*100));
+  orders.unshift({id,client:c,addr:a,courier:document.getElementById('fn-courier').value,status:'pending',eta:'--:--',notes:document.getElementById('fn-notes').value});
+  bootstrap.Modal.getInstance(document.getElementById('modalNew')).hide();
+  render(); showToast('Commande #'+id+' créée','success');
+  ['fn-client','fn-addr','fn-notes'].forEach(i=>document.getElementById(i).value='');
+}
+
+function exportCSV(){
+  const rows=[['ID','Client','Adresse','Livreur','Statut','ETA']];
+  orders.forEach(o=>rows.push(['#'+o.id,o.client,o.addr,o.courier,o.status,o.eta]));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(';')).join('\n'));a.download='commandes.csv';a.click();
+}
+
+function showToast(msg,type='primary'){
+  const box=document.getElementById('toastBox'),el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0 show`;
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  box.appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+
+render();
+</script>
+</body>
+</html>

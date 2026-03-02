@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDeliv — Analytiques</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Barre de navigation -->
+<div class="d-none d-md-flex flex-column position-fixed top-0 start-0 h-100 bg-white border-end" style="width:210px;z-index:100">
+  <a href="index.html" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none">
+    <span class="bg-primary text-white rounded-2 d-flex align-items-center justify-content-center fs-5" style="width:32px;height:32px">📦</span>
+    <span class="fw-bold text-dark">Swift<span class="text-primary">Deliv</span></span>
+  </a>
+  <nav class="flex-grow-1 p-2">
+    <p class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:10px;letter-spacing:1px">Menu</p>
+    <a href="index.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-house-door"></i>Tableau de bord</a>
+    <a href="commandes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-box-seam"></i>Commandes</a>
+    <a href="livreurs.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bicycle"></i>Livreurs</a>
+    <a href="analytiques.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none bg-primary bg-opacity-10 text-primary fw-semibold mb-1 small"><i class="bi bi-bar-chart-line"></i>Analytiques</a>
+    <a href="alertes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary small"><i class="bi bi-bell"></i>Alertes<span class="badge bg-danger ms-auto">3</span></a>
+  </nav>
+  <div class="p-2 border-top">
+    <div class="d-flex align-items-center gap-2 px-2 py-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:13px">A</div>
+      <div><div class="fw-semibold small lh-1">Admin</div><div class="text-secondary" style="font-size:11px">Superviseur</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN  -->
+<div class="d-none d-md-block" style="margin-left:210px">
+  <nav class="navbar bg-white border-bottom sticky-top px-4" style="height:56px">
+    <span class="fw-bold">Analytiques</span>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="text-secondary small font-monospace" id="clock"></span>
+      <div class="btn-group btn-group-sm" role="group">
+        <button class="btn btn-outline-secondary" onclick="setPeriod('week',this)">7 jours</button>
+        <button class="btn btn-primary active" onclick="setPeriod('month',this)">Ce mois</button>
+        <button class="btn btn-outline-secondary" onclick="setPeriod('quarter',this)">Trimestre</button>
+      </div>
+    </div>
+  </nav>
+  <div class="container-fluid p-4">
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-3"><div class="card border"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-box-seam me-1"></i>Total livraisons</p><h3 class="fw-bold mb-1" id="k-total">4 821</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-up-short"></i>+12% vs mois dernier</small></div></div></div>
+      <div class="col-3"><div class="card border"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-currency-euro me-1"></i>Revenus</p><h3 class="fw-bold mb-1" id="k-rev">28 400 €</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-up-short"></i>+8% vs mois dernier</small></div></div></div>
+      <div class="col-3"><div class="card border"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-clock me-1"></i>Délai moyen</p><h3 class="fw-bold mb-1" id="k-avg">28 min</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-down-short"></i>−3 min amélioré</small></div></div></div>
+      <div class="col-3"><div class="card border"><div class="card-body"><p class="small text-secondary mb-2"><i class="bi bi-star me-1"></i>Satisfaction</p><h3 class="fw-bold mb-1" id="k-sat">4.8 / 5</h3><small class="text-success fw-semibold"><i class="bi bi-arrow-up-short"></i>+0.2 ce mois</small></div></div></div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Hourly chart -->
+      <div class="col-6">
+        <div class="card border h-100">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">Livraisons par heure</h6>
+            <span class="badge bg-secondary bg-opacity-10 text-secondary">Aujourd'hui</span>
+          </div>
+          <div class="card-body" id="hourly-chart"></div>
+        </div>
+      </div>
+      <!-- Status split -->
+      <div class="col-6">
+        <div class="card border h-100">
+          <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold">Répartition des statuts</h6></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Livrées</span><span class="fw-semibold text-success font-monospace">73% · 3 519</span></div>
+              <div class="progress" style="height:8px"><div class="progress-bar bg-success" style="width:73%"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">En transit</span><span class="fw-semibold text-primary font-monospace">17% · 820</span></div>
+              <div class="progress" style="height:8px"><div class="progress-bar bg-primary" style="width:17%"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">En attente</span><span class="fw-semibold text-warning font-monospace">7% · 337</span></div>
+              <div class="progress" style="height:8px"><div class="progress-bar bg-warning" style="width:7%"></div></div>
+            </div>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Échecs</span><span class="fw-semibold text-danger font-monospace">3% · 145</span></div>
+              <div class="progress" style="height:8px"><div class="progress-bar bg-danger" style="width:3%"></div></div>
+            </div>
+            <div class="text-center border-top mt-3 pt-3">
+              <div class="fw-bold fs-3">4 821</div>
+              <div class="small text-secondary">livraisons ce mois</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Weekly bars -->
+      <div class="col-6">
+        <div class="card border">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">Évolution sur 7 jours</h6>
+            <span class="small text-secondary">Total : 1 650</span>
+          </div>
+          <div class="card-body" id="weekly-chart"></div>
+        </div>
+      </div>
+      <!-- Top performers -->
+      <div class="col-6">
+        <div class="card border">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold">Top livreurs</h6>
+            <a href="livreurs.html" class="btn btn-outline-secondary btn-sm">Voir tous</a>
+          </div>
+          <ul class="list-group list-group-flush" id="top-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="d-md-none">
+  <nav class="navbar bg-white border-bottom sticky-top px-3" style="height:52px">
+    <span class="fw-bold small">Analytiques</span>
+    <div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary btn-sm" onclick="setPeriod('week',this)">7j</button><button class="btn btn-primary" onclick="setPeriod('month',this)">Mois</button><button class="btn btn-outline-secondary btn-sm" onclick="setPeriod('quarter',this)">Trim.</button></div>
+  </nav>
+  <div class="p-3 pb-5">
+    <div class="row g-2 mb-3">
+      <div class="col-6"><div class="card border text-center p-3"><div class="small text-secondary mb-1">Livraisons</div><div class="fw-bold fs-5" id="k-total-m">4 821</div><div class="text-success" style="font-size:11px">↑ +12%</div></div></div>
+      <div class="col-6"><div class="card border text-center p-3"><div class="small text-secondary mb-1">Revenus</div><div class="fw-bold fs-5" id="k-rev-m">28 400€</div><div class="text-success" style="font-size:11px">↑ +8%</div></div></div>
+      <div class="col-6"><div class="card border text-center p-3"><div class="small text-secondary mb-1">Délai</div><div class="fw-bold fs-5" id="k-avg-m">28 min</div><div class="text-success" style="font-size:11px">↓ −3 min</div></div></div>
+      <div class="col-6"><div class="card border text-center p-3"><div class="small text-secondary mb-1">Note</div><div class="fw-bold fs-5" id="k-sat-m">4.8/5</div><div class="text-success" style="font-size:11px">↑ +0.2</div></div></div>
+    </div>
+    <div class="card border mb-3">
+      <div class="card-header bg-white py-2"><span class="fw-bold small">Répartition</span></div>
+      <div class="card-body py-2">
+        <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Livrées</span><span class="fw-semibold text-success">73%</span></div><div class="progress mb-2" style="height:6px"><div class="progress-bar bg-success" style="width:73%"></div></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Transit</span><span class="fw-semibold text-primary">17%</span></div><div class="progress mb-2" style="height:6px"><div class="progress-bar bg-primary" style="width:17%"></div></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Attente</span><span class="fw-semibold text-warning">7%</span></div><div class="progress mb-2" style="height:6px"><div class="progress-bar bg-warning" style="width:7%"></div></div>
+        <div class="d-flex justify-content-between small mb-1"><span class="text-secondary">Échecs</span><span class="fw-semibold text-danger">3%</span></div><div class="progress" style="height:6px"><div class="progress-bar bg-danger" style="width:3%"></div></div>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar fixed-bottom bg-white border-top p-0">
+    <div class="d-flex w-100 text-center">
+      <a href="index.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-house-door d-block fs-5"></i><span style="font-size:10px">Accueil</span></a>
+      <a href="commandes.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-box-seam d-block fs-5"></i><span style="font-size:10px">Commandes</span></a>
+      <a href="livreurs.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bicycle d-block fs-5"></i><span style="font-size:10px">Livreurs</span></a>
+      <a href="analytiques.html" class="flex-fill py-2 text-decoration-none text-primary"><i class="bi bi-bar-chart-line d-block fs-5"></i><span style="font-size:10px">Stats</span></a>
+      <a href="alertes.html" class="flex-fill py-2 text-decoration-none text-secondary position-relative"><i class="bi bi-bell d-block fs-5"></i><span class="position-absolute badge bg-danger rounded-pill" style="font-size:9px;top:4px;right:18px">3</span><span style="font-size:10px">Alertes</span></a>
+    </div>
+  </nav>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function tick(){const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR');}
+tick(); setInterval(tick,1000);
+
+const hourly=[22,41,65,80,86,54,37,63,74,90,76,48];
+const hours=['06h','07h','08h','09h','10h','11h','12h','13h','14h','15h','16h','17h'];
+const weekly=[183,238,281,213,336,152,247];
+const wdays=['Lun','Mar','Mer','Jeu','Ven','Sam','Auj.'];
+const top=[{id:'SM',first:'Sarah',last:'Morel',today:22,rate:100},{id:'JP',first:'Jonas',last:'Petit',today:31,rate:91},{id:'KB',first:'Karim',last:'Benzara',today:28,rate:97},{id:'MD',first:'Marc',last:'Delorme',today:19,rate:94}];
+const AV={KB:'bg-primary bg-opacity-10 text-primary',SM:'bg-success bg-opacity-10 text-success',JP:'bg-danger bg-opacity-10 text-danger',MD:'bg-warning bg-opacity-10 text-warning'};
+
+function renderHourly(){
+  const max=Math.max(...hourly);
+  const hc=document.getElementById('hourly-chart'); if(!hc) return;
+  hc.innerHTML=hourly.map((v,i)=>`
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="text-secondary font-monospace text-end flex-shrink-0" style="font-size:11px;width:28px">${hours[i]}</span>
+      <div class="flex-grow-1 bg-light rounded" style="height:18px;overflow:hidden">
+        <div class="h-100 rounded bg-primary d-flex align-items-center justify-content-end pe-2" style="width:${Math.round(v/max*100)}%;opacity:${0.4+v/max*0.6}">
+          <span class="text-white fw-semibold" style="font-size:9px">${v}</span>
+        </div>
+      </div>
+      <span class="text-secondary font-monospace flex-shrink-0" style="font-size:11px;width:24px">${v}</span>
+    </div>`).join('');
+}
+
+function renderWeekly(){
+  const max=Math.max(...weekly);
+  const wc=document.getElementById('weekly-chart'); if(!wc) return;
+  wc.innerHTML=`<div class="d-flex align-items-end gap-2" style="height:110px">
+    ${weekly.map((v,i)=>{
+      const h=Math.round(v/max*95);
+      const isToday=i===6, isMax=v===max;
+      return `<div class="flex-fill d-flex flex-column align-items-center gap-1">
+        <small class="text-secondary font-monospace" style="font-size:9px">${v}</small>
+        <div class="w-100 rounded-top ${isToday?'bg-success':isMax?'bg-primary':'bg-primary bg-opacity-40'}" style="height:${h}px"></div>
+        <small class="${isToday?'text-success fw-bold':isMax?'text-primary fw-bold':'text-secondary'} font-monospace" style="font-size:10px">${wdays[i]}</small>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="d-flex justify-content-between mt-2 small text-secondary"><span>Min: 152</span><span>Moy: 236</span><span>Max: 336</span></div>`;
+}
+
+function renderTop(){
+  const tl=document.getElementById('top-list'); if(!tl) return;
+  tl.innerHTML=top.map((p,i)=>`
+    <li class="list-group-item d-flex align-items-center gap-3 py-2 px-3">
+      <span class="text-secondary font-monospace small">#${i+1}</span>
+      <div class="rounded-circle ${AV[p.id]||'bg-secondary bg-opacity-10 text-secondary'} d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:32px;height:32px;font-size:12px">${p.id}</div>
+      <div class="flex-grow-1 small"><div class="fw-semibold">${p.first} ${p.last}</div></div>
+      <span class="text-secondary small">${p.today} liv.</span>
+      <span class="fw-bold small ${p.rate===100?'text-success':p.rate>=93?'text-primary':'text-warning'}">${p.rate}%</span>
+    </li>`).join('');
+}
+
+const periods={week:{total:'1 650',rev:'5 800 €',avg:'31 min',sat:'4.7/5'},month:{total:'4 821',rev:'28 400 €',avg:'28 min',sat:'4.8/5'},quarter:{total:'14 220',rev:'84 200 €',avg:'27 min',sat:'4.8/5'}};
+function setPeriod(p,btn){
+  document.querySelectorAll('[onclick^="setPeriod"]').forEach(b=>{b.classList.remove('btn-primary','active');b.classList.add('btn-outline-secondary');});
+  btn.classList.remove('btn-outline-secondary');btn.classList.add('btn-primary','active');
+  const d=periods[p];
+  ['k-total','k-rev','k-avg','k-sat'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=[d.total,d.rev,d.avg,d.sat][i];});
+  ['k-total-m','k-rev-m','k-avg-m','k-sat-m'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=[d.total,d.rev,d.avg,d.sat][i];});
+}
+
+function showToast(msg,type='primary'){
+  const box=document.getElementById('toastBox'),el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0 show`;
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  box.appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+
+renderHourly(); renderWeekly(); renderTop();
+</script>
+</body>
+</html>

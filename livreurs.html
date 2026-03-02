@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDeliv — Livreurs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Barre de navigation -->
+<div class="d-none d-md-flex flex-column position-fixed top-0 start-0 h-100 bg-white border-end" style="width:210px;z-index:100">
+  <a href="index.html" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none">
+    <span class="bg-primary text-white rounded-2 d-flex align-items-center justify-content-center fs-5" style="width:32px;height:32px">📦</span>
+    <span class="fw-bold text-dark">Swift<span class="text-primary">Deliv</span></span>
+  </a>
+  <nav class="flex-grow-1 p-2">
+    <p class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:10px;letter-spacing:1px">Menu</p>
+    <a href="index.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-house-door"></i>Tableau de bord</a>
+    <a href="commandes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-box-seam"></i>Commandes</a>
+    <a href="livreurs.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none bg-primary bg-opacity-10 text-primary fw-semibold mb-1 small"><i class="bi bi-bicycle"></i>Livreurs</a>
+    <a href="analytiques.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bar-chart-line"></i>Analytiques</a>
+    <a href="alertes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary small"><i class="bi bi-bell"></i>Alertes<span class="badge bg-danger ms-auto">3</span></a>
+  </nav>
+  <div class="p-2 border-top">
+    <div class="d-flex align-items-center gap-2 px-2 py-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:13px">A</div>
+      <div><div class="fw-semibold small lh-1">Admin</div><div class="text-secondary" style="font-size:11px">Superviseur</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN  -->
+<div class="d-none d-md-block" style="margin-left:210px">
+  <nav class="navbar bg-white border-bottom sticky-top px-4" style="height:56px">
+    <span class="fw-bold">Livreurs</span>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="text-secondary small font-monospace" id="clock"></span>
+      <button class="btn btn-outline-secondary btn-sm" onclick="exportCSV()"><i class="bi bi-download me-1"></i>Export</button>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNew"><i class="bi bi-plus-lg me-1"></i>Ajouter</button>
+    </div>
+  </nav>
+  <div class="container-fluid p-4">
+    <!-- Stats row -->
+    <div class="row g-3 mb-4" id="stats-row">
+      <div class="col"><div class="card border text-center py-3"><div class="small text-secondary mb-1">Total</div><div class="fw-bold fs-5" id="s-total">6</div></div></div>
+      <div class="col"><div class="card border text-center py-3"><div class="small text-secondary mb-1">Disponibles</div><div class="fw-bold fs-5 text-success" id="s-active">2</div></div></div>
+      <div class="col"><div class="card border text-center py-3"><div class="small text-secondary mb-1">En route</div><div class="fw-bold fs-5 text-primary" id="s-busy">3</div></div></div>
+      <div class="col"><div class="card border text-center py-3"><div class="small text-secondary mb-1">Pause</div><div class="fw-bold fs-5 text-warning" id="s-break">1</div></div></div>
+      <div class="col"><div class="card border text-center py-3"><div class="small text-secondary mb-1">Hors ligne</div><div class="fw-bold fs-5 text-secondary" id="s-offline">0</div></div></div>
+    </div>
+    <!-- Filters -->
+    <div class="d-flex gap-2 mb-4 align-items-center flex-wrap">
+      <button class="btn btn-primary btn-sm" onclick="filterC('all',this)">Tous</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterC('active',this)">Disponibles</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterC('busy',this)">En route</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterC('break',this)">Pause</button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterC('offline',this)">Hors ligne</button>
+      <div class="ms-auto"><input class="form-control form-control-sm" id="search" placeholder="🔍  Rechercher..." style="width:200px"></div>
+    </div>
+    <div class="row g-3" id="grid"></div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="d-md-none">
+  <nav class="navbar bg-white border-bottom sticky-top px-3" style="height:52px">
+    <span class="fw-bold small">Livreurs</span>
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNew"><i class="bi bi-plus-lg"></i></button>
+  </nav>
+  <div class="p-3 pb-5">
+    <div class="d-flex gap-2 mb-3 overflow-auto">
+      <button class="btn btn-primary btn-sm flex-shrink-0" onclick="filterC('all',this)">Tous</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterC('active',this)">Disponibles</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterC('busy',this)">En route</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterC('break',this)">Pause</button>
+    </div>
+    <div id="mob-cards"></div>
+  </div>
+  <nav class="navbar fixed-bottom bg-white border-top p-0">
+    <div class="d-flex w-100 text-center">
+      <a href="index.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-house-door d-block fs-5"></i><span style="font-size:10px">Accueil</span></a>
+      <a href="commandes.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-box-seam d-block fs-5"></i><span style="font-size:10px">Commandes</span></a>
+      <a href="livreurs.html" class="flex-fill py-2 text-decoration-none text-primary"><i class="bi bi-bicycle d-block fs-5"></i><span style="font-size:10px">Livreurs</span></a>
+      <a href="analytiques.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bar-chart-line d-block fs-5"></i><span style="font-size:10px">Stats</span></a>
+      <a href="alertes.html" class="flex-fill py-2 text-decoration-none text-secondary position-relative"><i class="bi bi-bell d-block fs-5"></i><span class="position-absolute badge bg-danger rounded-pill" style="font-size:9px;top:4px;right:18px">3</span><span style="font-size:10px">Alertes</span></a>
+    </div>
+  </nav>
+</div>
+
+<!-- Detail modal -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold" id="d-title">Livreur</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="d-body"></div>
+      <div class="modal-footer" id="d-foot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add courier modal -->
+<div class="modal fade" id="modalNew" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold">Nouveau livreur</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3">
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Prénom *</label><input class="form-control" id="fn-first"></div>
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Nom *</label><input class="form-control" id="fn-last"></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Véhicule</label><select class="form-select" id="fn-v"><option>🏍 Moto</option><option>🛵 Scooter</option><option>🚲 Vélo</option><option>🚗 Voiture</option></select></div>
+          <div class="col-6"><label class="form-label small fw-semibold text-uppercase text-secondary">Zone</label><select class="form-select" id="fn-z"><option>Centre</option><option>Nord</option><option>Sud</option><option>Est</option><option>Ouest</option></select></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Annuler</button><button class="btn btn-primary" onclick="createCourier()">Créer</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function tick(){const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR');}
+tick(); setInterval(tick,1000);
+
+const SL={active:'Disponible',busy:'En route',break:'Pause',offline:'Hors ligne'};
+const SB={active:'bg-success bg-opacity-10 text-success',busy:'bg-primary bg-opacity-10 text-primary',break:'bg-warning bg-opacity-10 text-warning',offline:'bg-secondary bg-opacity-10 text-secondary'};
+const AV={KB:{bg:'bg-primary bg-opacity-10',fg:'text-primary'},SM:{bg:'bg-success bg-opacity-10',fg:'text-success'},MD:{bg:'bg-warning bg-opacity-10',fg:'text-warning'},JP:{bg:'bg-danger bg-opacity-10',fg:'text-danger'},AL:{bg:'bg-secondary bg-opacity-10',fg:'text-secondary'},FB:{bg:'bg-info bg-opacity-10',fg:'text-info'}};
+
+let couriers=[
+  {id:'KB',first:'Karim',last:'Benzara',status:'busy',cur:3,today:28,rate:97,vehicle:'🏍 Moto',zone:'Zone Sud',rating:4.9},
+  {id:'SM',first:'Sarah',last:'Morel',status:'active',cur:0,today:22,rate:100,vehicle:'🚲 Vélo',zone:'Zone Nord',rating:5.0},
+  {id:'MD',first:'Marc',last:'Delorme',status:'break',cur:0,today:19,rate:94,vehicle:'🛵 Scooter',zone:'Ouest',rating:4.7},
+  {id:'JP',first:'Jonas',last:'Petit',status:'busy',cur:2,today:31,rate:91,vehicle:'🏍 Moto',zone:'Centre',rating:4.8},
+  {id:'AL',first:'Alice',last:'Laurent',status:'offline',cur:0,today:0,rate:98,vehicle:'🚲 Vélo',zone:'Est',rating:4.6},
+  {id:'FB',first:'François',last:'Blanc',status:'busy',cur:1,today:15,rate:89,vehicle:'🏍 Moto',zone:'Nord',rating:4.5},
+];
+
+let curF='all', curS='';
+
+function render(){
+  const list=couriers.filter(c=>(curF==='all'||c.status===curF)&&(!curS||(c.first+' '+c.last).toLowerCase().includes(curS.toLowerCase())));
+  const cnt={active:0,busy:0,break:0,offline:0};
+  couriers.forEach(c=>cnt[c.status]++);
+  ['total','active','busy','break','offline'].forEach(k=>{const el=document.getElementById('s-'+k);if(el)el.textContent=k==='total'?couriers.length:cnt[k];});
+
+  const av=id=>AV[id]||{bg:'bg-secondary bg-opacity-10',fg:'text-secondary'};
+  const cards=list.map(c=>`
+    <div class="col-md-4">
+      <div class="card border h-100" role="button" onclick="openDetail('${c.id}')">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle ${av(c.id).bg} ${av(c.id).fg} d-flex align-items-center justify-content-center fw-bold" style="width:44px;height:44px;font-size:14px">${c.id}</div>
+            <div class="flex-grow-1">
+              <div class="fw-bold">${c.first} ${c.last}</div>
+              <div class="small text-secondary">${c.vehicle} · ${c.zone}</div>
+            </div>
+            <span class="badge rounded-pill ${SB[c.status]}">${SL[c.status]}</span>
+          </div>
+          <div class="row g-2 mb-3 text-center">
+            <div class="col-4"><div class="bg-light rounded py-2"><div class="fw-bold">${c.cur}</div><div style="font-size:10px" class="text-secondary">En cours</div></div></div>
+            <div class="col-4"><div class="bg-light rounded py-2"><div class="fw-bold">${c.today}</div><div style="font-size:10px" class="text-secondary">Auj.</div></div></div>
+            <div class="col-4"><div class="bg-light rounded py-2"><div class="fw-bold ${c.rate>=95?'text-success':c.rate>=88?'text-warning':'text-danger'}">${c.rate}%</div><div style="font-size:10px" class="text-secondary">Succès</div></div></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-secondary">⭐ ${c.rating.toFixed(1)} / 5</span>
+            <button class="btn btn-outline-secondary btn-sm" onclick="event.stopPropagation();openDetail('${c.id}')">Voir →</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+  const addCard=`<div class="col-md-4"><div class="card border h-100 d-flex align-items-center justify-content-center text-secondary" style="border-style:dashed;min-height:180px;cursor:pointer" onclick="document.getElementById('modalNew').querySelector('[data-bs-dismiss]')&&new bootstrap.Modal(document.getElementById('modalNew')).show()" data-bs-toggle="modal" data-bs-target="#modalNew"><div class="text-center py-4"><i class="bi bi-plus-lg fs-2 d-block mb-2"></i><div class="small fw-semibold">Ajouter un livreur</div></div></div></div>`;
+
+  const grid=document.getElementById('grid');if(grid)grid.innerHTML=cards+addCard;
+  const mob=document.getElementById('mob-cards');
+  if(mob)mob.innerHTML=list.map(c=>`
+    <div class="card border mb-2" onclick="openDetail('${c.id}')" role="button">
+      <div class="card-body py-2 px-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle ${av(c.id).bg} ${av(c.id).fg} d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:36px;height:36px;font-size:12px">${c.id}</div>
+          <div class="flex-grow-1"><div class="fw-semibold small">${c.first} ${c.last}</div><div style="font-size:11px" class="text-secondary">${c.vehicle} · ${c.zone}</div></div>
+          <span class="badge rounded-pill ${SB[c.status]}">${SL[c.status]}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function filterC(f,btn){
+  curF=f;
+  document.querySelectorAll('[onclick^="filterC"]').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline-secondary');});
+  btn.classList.remove('btn-outline-secondary');btn.classList.add('btn-primary');
+  render();
+}
+
+document.addEventListener('input',e=>{if(e.target.id==='search'){curS=e.target.value;render();}});
+
+function openDetail(id){
+  const c=couriers.find(x=>x.id===id); if(!c) return;
+  const av=AV[c.id]||{bg:'bg-secondary bg-opacity-10',fg:'text-secondary'};
+  document.getElementById('d-title').textContent=c.first+' '+c.last;
+  document.getElementById('d-body').innerHTML=`
+    <div class="d-flex align-items-center gap-3 bg-light rounded p-3 mb-3">
+      <div class="rounded-circle ${av.bg} ${av.fg} d-flex align-items-center justify-content-center fw-bold fs-4" style="width:52px;height:52px">${c.id}</div>
+      <div><div class="fw-bold fs-6">${c.first} ${c.last}</div><div class="small text-secondary">${c.vehicle} · ${c.zone}</div><div class="mt-1"><span class="badge rounded-pill ${SB[c.status]}">${SL[c.status]}</span></div></div>
+    </div>
+    <div class="row g-3 mb-3 text-center">
+      <div class="col-4"><div class="bg-light rounded p-3"><div class="fw-bold fs-5">${c.cur}</div><div class="small text-secondary">En cours</div></div></div>
+      <div class="col-4"><div class="bg-light rounded p-3"><div class="fw-bold fs-5">${c.today}</div><div class="small text-secondary">Aujourd'hui</div></div></div>
+      <div class="col-4"><div class="bg-light rounded p-3"><div class="fw-bold fs-5 ${c.rate>=95?'text-success':'text-warning'}">${c.rate}%</div><div class="small text-secondary">Succès</div></div></div>
+    </div>
+    <div class="d-flex justify-content-between border-top pt-3">
+      <span class="text-secondary small">Note client</span>
+      <span class="fw-bold">⭐ ${c.rating.toFixed(1)} / 5</span>
+    </div>`;
+  document.getElementById('d-foot').innerHTML=`
+    <button class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+    ${c.status!=='offline'?`<button class="btn btn-primary" onclick="showToast('📞 Appel vers ${c.first}...');bootstrap.Modal.getInstance(document.getElementById('modalDetail')).hide()"><i class="bi bi-telephone me-1"></i>Appeler</button>`:''}`;
+  new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+
+function createCourier(){
+  const f=document.getElementById('fn-first').value.trim(),l=document.getElementById('fn-last').value.trim();
+  if(!f||!l){showToast('Prénom et nom obligatoires','danger');return;}
+  const id=(f[0]+l[0]).toUpperCase();
+  couriers.push({id,first:f,last:l,status:'offline',cur:0,today:0,rate:100,vehicle:document.getElementById('fn-v').value,zone:document.getElementById('fn-z').value,rating:5.0});
+  AV[id]={bg:'bg-secondary bg-opacity-10',fg:'text-secondary'};
+  bootstrap.Modal.getInstance(document.getElementById('modalNew')).hide();
+  render(); showToast(f+' '+l+' ajouté','success');
+  ['fn-first','fn-last'].forEach(i=>document.getElementById(i).value='');
+}
+
+function exportCSV(){
+  const rows=[['ID','Prénom','Nom','Statut','Véhicule','Zone','Livraisons','Taux','Note']];
+  couriers.forEach(c=>rows.push([c.id,c.first,c.last,c.status,c.vehicle,c.zone,c.today,c.rate+'%',c.rating]));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(';')).join('\n'));a.download='livreurs.csv';a.click();
+}
+
+function showToast(msg,type='primary'){
+  const box=document.getElementById('toastBox'),el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0 show`;
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  box.appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+
+render();
+setInterval(()=>{
+  const busy=couriers.filter(c=>c.status==='busy');
+  if(busy.length&&Math.random()<.3){const c=busy[Math.floor(Math.random()*busy.length)];c.today++;if(c.cur>0)c.cur--;if(c.cur===0)c.status='active';render();}
+},14000);
+</script>
+</body>
+</html>

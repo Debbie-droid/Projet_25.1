@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDeliv — Alertes</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Barre de navigation -->
+<div class="d-none d-md-flex flex-column position-fixed top-0 start-0 h-100 bg-white border-end" style="width:210px;z-index:100">
+  <a href="index.html" class="d-flex align-items-center gap-2 p-3 border-bottom text-decoration-none">
+    <span class="bg-primary text-white rounded-2 d-flex align-items-center justify-content-center fs-5" style="width:32px;height:32px">📦</span>
+    <span class="fw-bold text-dark">Swift<span class="text-primary">Deliv</span></span>
+  </a>
+  <nav class="flex-grow-1 p-2">
+    <p class="text-uppercase text-secondary fw-semibold px-2 mt-3 mb-1" style="font-size:10px;letter-spacing:1px">Menu</p>
+    <a href="index.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-house-door"></i>Tableau de bord</a>
+    <a href="commandes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-box-seam"></i>Commandes</a>
+    <a href="livreurs.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bicycle"></i>Livreurs</a>
+    <a href="analytiques.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none text-secondary mb-1 small"><i class="bi bi-bar-chart-line"></i>Analytiques</a>
+    <a href="alertes.html" class="d-flex align-items-center gap-2 px-3 py-2 rounded-2 text-decoration-none bg-primary bg-opacity-10 text-primary fw-semibold small"><i class="bi bi-bell"></i>Alertes<span class="badge bg-danger ms-auto" id="nav-badge">3</span></a>
+  </nav>
+  <div class="p-2 border-top">
+    <div class="d-flex align-items-center gap-2 px-2 py-2">
+      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:13px">A</div>
+      <div><div class="fw-semibold small lh-1">Admin</div><div class="text-secondary" style="font-size:11px">Superviseur</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN  -->
+<div class="d-none d-md-block" style="margin-left:210px">
+  <nav class="navbar bg-white border-bottom sticky-top px-4" style="height:56px">
+    <span class="fw-bold">Alertes</span>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-secondary small font-monospace" id="clock"></span>
+      <span class="text-secondary small" id="last-up">Mise à jour il y a 2 min</span>
+      <button class="btn btn-outline-secondary btn-sm" onclick="markAllRead()"><i class="bi bi-check-all me-1"></i>Tout marquer lu</button>
+      <button class="btn btn-primary btn-sm" onclick="addTest()"><i class="bi bi-plus-lg me-1"></i>Test</button>
+    </div>
+  </nav>
+
+  <div class="container-fluid p-4">
+
+    <!-- Count pills -->
+    <div class="d-flex gap-2 mb-4 flex-wrap align-items-center">
+      <button class="btn btn-primary btn-sm" onclick="filterAlerts('all',this)">Toutes <span class="badge bg-white text-primary ms-1" id="ca-all">6</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterAlerts('critical',this)">Critiques <span class="badge bg-secondary ms-1" id="ca-c">1</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterAlerts('warning',this)">Avertissements <span class="badge bg-secondary ms-1" id="ca-w">2</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterAlerts('info',this)">Informations <span class="badge bg-secondary ms-1" id="ca-i">2</span></button>
+      <button class="btn btn-outline-secondary btn-sm" onclick="filterAlerts('success',this)">Succès <span class="badge bg-secondary ms-1" id="ca-s">1</span></button>
+      <div class="ms-auto">
+        <input class="form-control form-control-sm" id="search" placeholder="🔍  Rechercher..." style="width:220px">
+      </div>
+    </div>
+
+    <div id="alerts-list"></div>
+  </div>
+</div>
+
+<!-- MOBILE -->
+<div class="d-md-none">
+  <nav class="navbar bg-white border-bottom sticky-top px-3" style="height:52px">
+    <span class="fw-bold small">Alertes</span>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm" onclick="markAllRead()"><i class="bi bi-check-all"></i></button>
+      <button class="btn btn-primary btn-sm" onclick="addTest()"><i class="bi bi-plus-lg"></i></button>
+    </div>
+  </nav>
+  <div class="p-3 pb-5">
+    <div class="d-flex gap-2 mb-3 overflow-auto pb-1">
+      <button class="btn btn-primary btn-sm flex-shrink-0" onclick="filterAlerts('all',this)">Toutes</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterAlerts('critical',this)">Critiques</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterAlerts('warning',this)">Avertiss.</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterAlerts('info',this)">Infos</button>
+      <button class="btn btn-outline-secondary btn-sm flex-shrink-0" onclick="filterAlerts('success',this)">Succès</button>
+    </div>
+    <input class="form-control form-control-sm mb-3" id="search-mob" placeholder="🔍  Rechercher...">
+    <div id="alerts-list-mob"></div>
+  </div>
+  <nav class="navbar fixed-bottom bg-white border-top p-0">
+    <div class="d-flex w-100 text-center">
+      <a href="index.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-house-door d-block fs-5"></i><span style="font-size:10px">Accueil</span></a>
+      <a href="commandes.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-box-seam d-block fs-5"></i><span style="font-size:10px">Commandes</span></a>
+      <a href="livreurs.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bicycle d-block fs-5"></i><span style="font-size:10px">Livreurs</span></a>
+      <a href="analytiques.html" class="flex-fill py-2 text-decoration-none text-secondary"><i class="bi bi-bar-chart-line d-block fs-5"></i><span style="font-size:10px">Stats</span></a>
+      <a href="alertes.html" class="flex-fill py-2 text-decoration-none text-primary position-relative"><i class="bi bi-bell d-block fs-5"></i><span class="position-absolute badge bg-danger rounded-pill" id="mob-badge" style="font-size:9px;top:4px;right:18px">3</span><span style="font-size:10px">Alertes</span></a>
+    </div>
+  </nav>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function tick(){const c=document.getElementById('clock');if(c)c.textContent=new Date().toLocaleTimeString('fr-FR');}
+tick(); setInterval(tick,1000);
+
+// severity -> Bootstrap color & border class
+const SEV={
+  critical:{color:'danger', icon:'bi-exclamation-triangle-fill', label:'CRITIQUE'},
+  warning: {color:'warning', icon:'bi-exclamation-circle-fill',  label:'ALERTE'},
+  info:    {color:'primary', icon:'bi-info-circle-fill',         label:'INFO'},
+  success: {color:'success', icon:'bi-check-circle-fill',        label:'SUCCÈS'},
+};
+
+let alerts=[
+  {id:1, sev:'critical', ico:'🚨', title:'Jonas Petit hors zone autorisée',
+   desc:"Le livreur s'est éloigné de 2 km de son itinéraire prévu. Dernière position : Av. de la République, Paris 11e.",
+   time:'Il y a 3 min', read:false, actionLabel:'📞 Contacter', actionFn:"showToast('📞 Appel vers Jonas Petit...')"},
+  {id:2, sev:'warning', ico:'⚠️', title:'Commande #2839 — Délai dépassé de 45 min',
+   desc:"La livraison prévue à 13h30 n'a pas été effectuée. Reprogrammation suggérée à 18h00.",
+   time:'Il y a 28 min', read:false, actionLabel:'Reprogrammer', actionFn:"reprogAlert(2)"},
+  {id:3, sev:'warning', ico:'🔋', title:'Marc Delorme — Batterie faible (12%)',
+   desc:"L'appareil du livreur signale une batterie critique. Risque de perte de contact dans 30 minutes.",
+   time:'Il y a 15 min', read:false, actionLabel:'Voir la fiche', actionFn:"location.href='livreurs.html'"},
+  {id:4, sev:'info', ico:'📦', title:'15 nouvelles commandes importées',
+   desc:"Un lot de commandes a été importé automatiquement depuis l'ERP. 12 livreurs disponibles pour assignation.",
+   time:'Il y a 12 min', read:false, actionLabel:'Voir commandes', actionFn:"location.href='commandes.html'"},
+  {id:5, sev:'success', ico:'🎯', title:'Objectif journalier atteint à 82%',
+   desc:"247 livraisons sur 300 effectuées. Au rythme actuel l'objectif sera atteint avant 18h. +18% vs hier.",
+   time:'Il y a 8 min', read:false, actionLabel:'Analytiques', actionFn:"location.href='analytiques.html'"},
+  {id:6, sev:'info', ico:'🔧', title:'Maintenance système demain à 02h00',
+   desc:"Une maintenance planifiée aura lieu demain entre 02h00 et 04h00. Le système sera temporairement indisponible.",
+   time:'Il y a 1h', read:false, actionLabel:null, actionFn:null},
+];
+
+let curFilter='all', curSearch='';
+let nextId=100;
+
+function buildCard(a, compact=false){
+  const s=SEV[a.sev];
+  const readClass=a.read?'opacity-50':'';
+  const unreadDot=!a.read?`<span class="rounded-circle bg-primary d-inline-block flex-shrink-0 mt-1" style="width:7px;height:7px"></span>`:'<span style="width:7px;display:inline-block;flex-shrink:0"></span>';
+
+  return `
+  <div class="card border mb-2 ${readClass} border-start border-${s.color} border-4" id="alert-${a.id}">
+    <div class="card-body py-2 px-3">
+      <div class="d-flex align-items-start gap-2">
+        ${unreadDot}
+        <span class="fs-5 flex-shrink-0 mt-1">${a.ico}</span>
+        <div class="flex-grow-1 min-w-0">
+          <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+            <span class="fw-bold small">${a.title}</span>
+            ${a.read?'<span class="badge bg-secondary bg-opacity-10 text-secondary">Lu</span>':''}
+          </div>
+          ${!compact?`<p class="text-secondary small mb-2 mt-1">${a.desc}</p>`:''}
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="text-secondary font-monospace" style="font-size:10px"><i class="bi bi-clock me-1"></i>${a.time}</span>
+            <span class="badge bg-${s.color} bg-opacity-10 text-${s.color}" style="font-size:10px">${s.label}</span>
+          </div>
+        </div>
+        <div class="d-flex flex-column gap-1 flex-shrink-0 ms-2">
+          ${a.actionLabel?`<button class="btn btn-outline-${s.color} btn-sm py-0 px-2" style="font-size:11px" onclick="event.stopPropagation();${a.actionFn}">${a.actionLabel}</button>`:''}
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px" onclick="event.stopPropagation();toggleRead(${a.id})" title="${a.read?'Marquer non lu':'Marquer lu'}">
+              ${a.read?'<i class="bi bi-arrow-counterclockwise"></i>':'<i class="bi bi-check-lg"></i>'}
+            </button>
+            <button class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:11px" onclick="event.stopPropagation();deleteAlert(${a.id})">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const filtered=alerts.filter(a=>{
+    if(curFilter!=='all'&&a.sev!==curFilter) return false;
+    const q=curSearch.toLowerCase();
+    return !q||a.title.toLowerCase().includes(q)||a.desc.toLowerCase().includes(q);
+  });
+
+  // counts
+  const cnt={critical:0,warning:0,info:0,success:0};
+  let unread=0;
+  alerts.forEach(a=>{cnt[a.sev]++;if(!a.read)unread++;});
+  document.getElementById('ca-all').textContent=alerts.length;
+  document.getElementById('ca-c').textContent=cnt.critical;
+  document.getElementById('ca-w').textContent=cnt.warning;
+  document.getElementById('ca-i').textContent=cnt.info;
+  document.getElementById('ca-s').textContent=cnt.success;
+  const nb=document.getElementById('nav-badge'); if(nb){nb.textContent=unread;nb.style.display=unread?'':'none';}
+  const mb=document.getElementById('mob-badge'); if(mb){mb.textContent=unread;mb.style.display=unread?'':'none';}
+
+  const emptyHtml=`<div class="text-center py-5 text-secondary"><i class="bi bi-bell-slash fs-1 d-block mb-2"></i><h6>Aucune alerte</h6><p class="small">Tout va bien !</p></div>`;
+
+  const list=document.getElementById('alerts-list');
+  if(list) list.innerHTML=filtered.length?filtered.map(a=>buildCard(a,false)).join(''):emptyHtml;
+
+  const listMob=document.getElementById('alerts-list-mob');
+  if(listMob) listMob.innerHTML=filtered.length?filtered.map(a=>buildCard(a,true)).join(''):emptyHtml;
+}
+
+function filterAlerts(f,btn){
+  curFilter=f;
+  document.querySelectorAll('[onclick^="filterAlerts"]').forEach(b=>{b.classList.remove('btn-primary');b.classList.add('btn-outline-secondary');});
+  btn.classList.remove('btn-outline-secondary');btn.classList.add('btn-primary');
+  render();
+}
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='search'||e.target.id==='search-mob'){curSearch=e.target.value;render();}
+});
+
+function toggleRead(id){const a=alerts.find(x=>x.id===id);if(a){a.read=!a.read;render();}}
+function markAllRead(){alerts.forEach(a=>a.read=true);render();showToast('Toutes les alertes marquées comme lues','success');}
+function deleteAlert(id){alerts=alerts.filter(a=>a.id!==id);render();showToast('Alerte supprimée');}
+
+function reprogAlert(id){
+  const a=alerts.find(x=>x.id===id);
+  if(a){a.sev='success';a.ico='✅';a.title='Commande #2839 reprogrammée à 18h00';a.read=true;render();showToast('Commande reprogrammée pour 18h00','success');}
+}
+
+function addTest(){
+  const types=[{sev:'critical',ico:'🚨'},{sev:'warning',ico:'⚠️'},{sev:'info',ico:'ℹ️'}];
+  const t=types[nextId%3];
+  alerts.unshift({id:nextId++,...t,title:'Alerte de test #'+nextId,desc:'Ceci est une alerte de test générée manuellement pour vérifier le système de notifications.',time:"À l'instant",read:false,actionLabel:null,actionFn:null});
+  render();showToast('Alerte test ajoutée');
+}
+
+// Simulate incoming alert after 18s
+setTimeout(()=>{
+  alerts.unshift({id:nextId++,sev:'success',ico:'✅',title:'Livraison #2853 confirmée — Marie Dupont',desc:"La livraison a été effectuée avec succès. La cliente a signé et donné une note de 5/5.",time:"À l'instant",read:false,actionLabel:'Voir commandes',actionFn:"location.href='commandes.html'"});
+  render();showToast('🔔 Nouvelle notification reçue');
+},18000);
+
+let mins=2;
+setInterval(()=>{mins++;const el=document.getElementById('last-up');if(el)el.textContent='Mise à jour il y a '+mins+' min';},60000);
+
+function showToast(msg,type='primary'){
+  const box=document.getElementById('toastBox'),el=document.createElement('div');
+  el.className=`toast align-items-center text-bg-${type} border-0 show`;
+  el.innerHTML=`<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.closest('.toast').remove()"></button></div>`;
+  box.appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+
+render();
+</script>
+</body>
+</html>
